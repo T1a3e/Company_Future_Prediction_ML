@@ -5,8 +5,8 @@ The objective of this project is to use open data (found in annuaires-entreprise
 
 This project uses public open datasets published by the French government:
 
-- **Detailed Financial Statements (`export-detail-bilan.parquet`):** [Données financières détaillées des entreprises (format parquet)](https://www.data.gouv.fr/datasets/donnees-financieres-detaillees-des-entreprises-format-parquet) on `data.gouv.fr` (Licence Ouverte / Open Licence 2.0).
-- **SIRENE Register:** [Base Sirene des entreprises et de leurs établissements](https://www.data.gouv.fr/datasets/base-sirene-des-entreprises-et-de-leurs-etablissements-siren-siret) on `data.gouv.fr`.
-- **Annuaire des Entreprises Data:** [Données des entreprises utilisées dans l'Annuaire des Entreprises](https://www.data.gouv.fr/datasets/donnees-des-entreprises-utilisees-dans-lannuaire-des-entreprises) on `data.gouv.fr`.
+- **Detailed Financial Statements (`export-detail-bilan.parquet`):** [Données financières détaillées des entreprises (format parquet)](https://www.data.gouv.fr/datasets/donnees-financieres-detaillees-des-entreprises-format-parquet) on `data.gouv.fr` (Licence Ouverte / Open Licence 2.0). choose the parquet file of (2.6 GB)
+- **SIRENE Register:** [Base Sirene des entreprises et de leurs établissements](https://www.data.gouv.fr/datasets/base-sirene-des-entreprises-et-de-leurs-etablissements-siren-siret) on `data.gouv.fr`. choose the parquet file of (685 MB)
+
 
 > **Note:** Raw `.parquet` / `.zip` / `.csv` data files are not committed to this repository due to file size; download them from the links above and place them in your local data directory before running the notebooks.
