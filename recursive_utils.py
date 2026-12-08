@@ -2,6 +2,7 @@
 
 import numpy as np
 import pandas as pd
+from eclyon.transforms import process_df
 
 
 def safe_div(a, b):
@@ -28,9 +29,10 @@ def make_features(states, keys):
 
 
 def prepare_X(features, medians):
-    """Chapter 2: training medians and a fixed set of missing indicators."""
+    """Apply the course's process_df with training-only missing-value statistics."""
     features = features.loc[:, medians.index].astype(float)
-    return pd.concat([features.fillna(medians), features.isna().add_suffix("_na")], axis=1)
+    X, _, _ = process_df(features, na_dict=medians.to_dict(), skip_flds=[], ignore_flds=[])
+    return X
 
 
 def advance_keys(keys):

@@ -4,6 +4,8 @@ We use public data to study whether young French companies close within two year
 
 Here, closure means administrative closure in Sirene. It does not necessarily mean bankruptcy, and staying open does not necessarily mean a company is successful.
 
+The financial comparison covers companies with usable public type-C accounts. Many businesses do not publish these accounts and are therefore absent. Our results describe the companies that file, not all young French firms. A company with an initial account but no next-year account still stays in the closure data; only its missing financial targets are excluded from regression.
+
 ## Files
 
 | File | What it does |
@@ -26,6 +28,15 @@ Download the two Parquet files and place them in `data/`:
 - [Detailed financial statements](https://www.data.gouv.fr/datasets/donnees-financieres-detaillees-des-entreprises-format-parquet): `export-detail-bilan.parquet`.
 
 The recursive notebooks keep the existing `part3_recursive_*` output filenames. Tests can be run with `python -m unittest discover -s tests`.
+
+## Methods from the course
+
+- Chapter 2: `eclyon.transforms.process_df`, with training medians reused for later data.
+- Chapter 3: random-forest regression for next-year financial values.
+- Chapter 4: decision trees and random forests for closure, `binary_classif_perf`, and `CalibrationDisplay` on validation.
+- Chapter 5: `rf_feat_importance` and validation `permutation_importance`.
+
+Use the `eclyon` package from the current course's `src/` folder in your notebook kernel. An older copy may lack `eclyon.metrics`; check `eclyon.__file__` if an import fails. No chapter-6 model is used. Matching annual accounts and chaining the models are our project-specific experiment, built from the regression and classification methods above. Calibration plots are checks, not a claim that the probabilities have been recalibrated.
 
 ## What we found so far
 
