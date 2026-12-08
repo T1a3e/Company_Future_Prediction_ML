@@ -1,38 +1,34 @@
-# Company_Future_Prediction_ML
-The objective of this project is to use open data (found in annuaires-entreprises.data.gouv.fr) to predict if a compagny will succeed or go bankrupt in its early stages. This will allow us to know the decinding criterias that make a start up successful and use this in our future carreer to maybe launch a start up someday.
+# Company Future Prediction
 
-## Data Sources
+We use public data to study whether young French companies close within two years. We compare a model that predicts the two-year outcome directly with a model that works one year at a time. The second approach also predicts the financial values needed for the following year.
 
-This project uses public open datasets published by the French government:
+Here, closure means administrative closure in Sirene. It does not necessarily mean bankruptcy, and staying open does not necessarily mean a company is successful.
 
-- **Detailed Financial Statements (`export-detail-bilan.parquet`):** [Données financières détaillées des entreprises (format parquet)](https://www.data.gouv.fr/datasets/donnees-financieres-detaillees-des-entreprises-format-parquet) on `data.gouv.fr` (Licence Ouverte / Open Licence 2.0). choose the parquet file of (2.6 GB)
-- **SIRENE Register:** [Base Sirene des entreprises et de leurs établissements](https://www.data.gouv.fr/datasets/base-sirene-des-entreprises-et-de-leurs-etablissements-siren-siret) on `data.gouv.fr`. choose the parquet file of (685 MB)
+## Files
 
+| File | What it does |
+|---|---|
+| [01_data_exploration.ipynb](01_data_exploration.ipynb) | First exploration of Sirene and financial statements, with an initial five-year closure experiment. |
+| [02_direct_preprocessing.ipynb](02_direct_preprocessing.ipynb) | Prepares the data for a direct two-year closure prediction. Compares financial variables available in at least 30%, 50% or 70% of training accounts. |
+| [03_recursive_preprocessing.ipynb](03_recursive_preprocessing.ipynb) | Prepares annual closure labels and pairs of consecutive balance sheets for the recursive approach. |
+| [04_training_and_comparison.ipynb](04_training_and_comparison.ipynb) | Trains the annual financial models and closure classifiers, then compares direct and recursive predictions on the same evaluation data. |
+| [recursive_utils.py](recursive_utils.py) | Functions shared by preprocessing and prediction, including the second annual step. |
+| [tests/test_recursive.py](tests/test_recursive.py) | Checks that predictions are correctly reused and future labels do not enter the model inputs. |
+| `data/` | Local datasets, prepared tables, trained models and results. Large files are not uploaded to GitHub. |
 
-> **Note:** Raw `.parquet` / `.zip` / `.csv` data files are not committed to this repository due to file size; download them from the links above and place them in your local data directory before running the notebooks.
+The notebooks show how the project developed: exploration first, then the direct approach, then the recursive approach. For the current comparison, run **03 followed by 04**, from the repository folder. Notebook 04 trains its own direct benchmark on matching evaluation data, so it does not require running 02 first.
 
-## Experiments and execution order
+## Data
 
-- `datapreprocesing.ipynb`: initial data exploration and first five-year closure experiment.
-- `ubdateddatapreprocesing.ipynb`: direct 24-month closure preparation, including 30/50/70% financial-code variants.
-- `part3_preprocessing.ipynb` then `part3_training.ipynb`: the group's step-by-step approach extended to annual financial prediction and recursive closure prediction. Run both from the repository folder. `part3_utils.py` shares the same feature transformations between observed and predicted states.
+Download the two Parquet files and place them in `data/`:
 
-Part 3 retains the original cohort filters, account extraction, ratio/log transformations, inspection and train/validation/test workflow. It now starts from a balance sheet assumed available six months after fiscal closing, predicts next-year financial values and applies the same annual closure classifier twice. Missing future accounts do not remove classification examples. It also refits a direct 24-month benchmark on **identical evaluation rows**, so the comparison is meaningful; its scores are not interchangeable with scores from a different split in the direct notebook.
+- [Sirene register](https://www.data.gouv.fr/datasets/base-sirene-des-entreprises-et-de-leurs-etablissements-siren-siret): `stock-stockunitelegale-parquet.parquet`.
+- [Detailed financial statements](https://www.data.gouv.fr/datasets/donnees-financieres-detaillees-des-entreprises-format-parquet): `export-detail-bilan.parquet`.
 
-Part 3 uses the course's trees/forests, training-only median filling and three fill-rate variants. Its default sample is 500,000 companies; strict firm and calendar splits discard many rows, so smaller samples may contain too few closures. Annual training uses all training-company rows with a one-year outcome before validation (9,025 rows, 196 closures in the saved run); the direct model requires a two-year outcome (2,336 rows). Evaluation rows are identical. Derived data, model pickles and result CSVs stay local under `data/part3_recursive_*`; the older exports are not overwritten.
+The recursive notebooks keep the existing `part3_recursive_*` output filenames. Tests can be run with `python -m unittest discover -s tests`.
 
-Financial transitions compare predicted levels, predicted changes and persistence per code using validation RMSE. The recursive validation grid also checks missing-value preservation and smaller predicted changes. Read the assumptions in the notebooks: current Sirene closure dates are proxies, the snapshot coverage date and six-month filing delay are assumptions, and administrative closure is neither bankruptcy nor a complete measure of success. The test split was inspected during the initial experiment: subsequent results are exploratory reuse, not a new independent confirmation. Settings are selected on validation, not on the new test scores.
+## What we found so far
 
-Run the recursive transformation checks with `python -m unittest discover -s tests`. Notebook outputs contain the executed comparison; models and full result tables can be rebuilt locally.
+On the current test set, the recursive model has a ROC-AUC of 0.731, compared with 0.719 for the direct model. Its F1 is slightly lower: 0.198 compared with 0.203. Keeping financial values unchanged works slightly better still, so predicting the next balance sheet has not yet shown an extra benefit.
 
-### Current exploratory comparison
-
-On the same 11,545 test observations (563 closures), using validation-selected configurations and thresholds:
-
-| Method | Average precision | ROC-AUC | F1 |
-|---|---:|---:|---:|
-| Direct 24-month classifier | 0.1150 | 0.7193 | 0.2031 |
-| Annual chain with predicted finances | 0.1229 | 0.7311 | 0.1983 |
-| Annual chain with unchanged finances | 0.1254 | 0.7317 | 0.2037 |
-
-The improved recursive model ranks risk better than the direct benchmark on this reused test split, but its F1 is slightly lower. Keeping financial values unchanged performs slightly better still: predicting financial evolution has not demonstrated additional value here. The selected recursive scenario uses the 70% fill-rate variant, a regularized forest, per-code transition selection, preserved missingness and half-sized financial changes. These small differences are descriptive, not evidence of statistical significance or of superiority on new data.
+The test set was already inspected during earlier experiments, so these results need confirmation on new data. The notebooks also explain the assumptions about closure dates, account availability and missing financial statements.

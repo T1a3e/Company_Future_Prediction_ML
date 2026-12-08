@@ -2,7 +2,7 @@
 import unittest
 import numpy as np
 import pandas as pd
-from part3_utils import make_features, prepare_X, predict_finances, predict_recursive
+from recursive_utils import make_features, prepare_X, predict_finances, predict_recursive
 
 
 class ConstantRegressor:
