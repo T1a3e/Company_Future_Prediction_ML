@@ -10,15 +10,18 @@ The financial comparison covers companies with usable public type-C accounts. Ma
 
 | File | What it does |
 |---|---|
-| [01_data_exploration.ipynb](01_data_exploration.ipynb) | First exploration of Sirene and financial statements, with an initial five-year closure experiment. |
-| [02_direct_preprocessing.ipynb](02_direct_preprocessing.ipynb) | Prepares the data for a direct two-year closure prediction. Compares financial variables available in at least 30%, 50% or 70% of training accounts. |
-| [03_recursive_preprocessing.ipynb](03_recursive_preprocessing.ipynb) | Prepares annual closure labels and pairs of consecutive balance sheets for the recursive approach. |
-| [04_training_and_comparison.ipynb](04_training_and_comparison.ipynb) | Trains the annual financial models and closure classifiers, then compares direct and recursive predictions on the same evaluation data. |
-| [recursive_utils.py](recursive_utils.py) | Functions shared by preprocessing and prediction, including the second annual step. |
+| [notebooks/01_data_exploration.ipynb](notebooks/01_data_exploration.ipynb) | First exploration of Sirene and financial statements, with an initial five-year closure experiment. |
+| [notebooks/02_direct_preprocessing.ipynb](notebooks/02_direct_preprocessing.ipynb) | Prepares the data for a direct two-year closure prediction. Compares financial variables available in at least 30%, 50% or 70% of training accounts. |
+| [notebooks/03_recursive_preprocessing.ipynb](notebooks/03_recursive_preprocessing.ipynb) | Prepares annual closure labels and pairs of consecutive balance sheets for the recursive approach. |
+| [notebooks/04_training_and_comparison.ipynb](notebooks/04_training_and_comparison.ipynb) | Trains the annual financial models and closure classifiers, then compares direct and recursive predictions on the same evaluation data. |
+| [src/company_future/preprocess.py](src/company_future/preprocess.py) | Builds the model inputs and fills missing values with training medians. |
+| [src/company_future/split.py](src/company_future/split.py) | Splits companies into train, validation and test with strict date windows. |
+| [src/company_future/train.py](src/company_future/train.py) | Candidate models and the recursive (year-by-year) prediction. |
+| [src/company_future/metrics.py](src/company_future/metrics.py) | Decision threshold choice and the scores used to compare models. |
 | [tests/test_recursive.py](tests/test_recursive.py) | Checks that predictions are correctly reused and future labels do not enter the model inputs. |
 | `data/` | Local datasets, prepared tables, trained models and results. Large files are not uploaded to GitHub. |
 
-The notebooks show how the project developed: exploration first, then the direct approach, then the recursive approach. For the current comparison, run **03 followed by 04**, from the repository folder. Notebook 04 trains its own direct benchmark on matching evaluation data, so it does not require running 02 first.
+The notebooks show how the project developed: exploration first, then the direct approach, then the recursive approach. For the current comparison, run **03 followed by 04**, from the `notebooks/` folder. Notebook 04 trains its own direct benchmark on matching evaluation data, so it does not require running 02 first.
 
 ## Data
 
@@ -27,7 +30,7 @@ Download the two Parquet files and place them in `data/`:
 - [Sirene register](https://www.data.gouv.fr/datasets/base-sirene-des-entreprises-et-de-leurs-etablissements-siren-siret): `stock-stockunitelegale-parquet.parquet`.
 - [Detailed financial statements](https://www.data.gouv.fr/datasets/donnees-financieres-detaillees-des-entreprises-format-parquet): `export-detail-bilan.parquet`.
 
-The recursive notebooks keep the existing `part3_recursive_*` output filenames. Tests can be run with `python -m unittest discover -s tests`.
+The recursive notebooks keep the existing `part3_recursive_*` output filenames. Tests can be run with `uv run python -m unittest discover -s tests`.
 
 ## Methods from the course
 
@@ -40,7 +43,7 @@ Use the `eclyon` package from the current course's `src/` folder in your noteboo
 
 ## What we found so far
 
-On the current test set, the recursive model reaches a PR-AUC (average precision) of 0.123, compared with 0.115 for the direct model. A model that guesses at random scores about 0.049, the share of companies that close, so both models are about 2.5 times better than random. ROC-AUC tells the same story: 0.731 for the recursive model and 0.719 for the direct one. Keeping financial values unchanged works about as well (PR-AUC 0.125), so predicting the next balance sheet has not yet shown an extra benefit.
+On the current test set, the recursive model reaches a PR-AUC (average precision) of 0.123, compared with 0.115 for the direct model. A model that guesses at random scores about 0.049, the share of companies that close, so both models are about 2.5 times better than random. ROC-AUC tells the same story: 0.731 for the recursive model and 0.718 for the direct one. Keeping financial values unchanged works about as well (PR-AUC 0.125), so predicting the next balance sheet has not yet shown an extra benefit.
 
 ## Bootstrap result
 
