@@ -5,3 +5,4 @@
 *.feather
 *.pkl
 __pycache__/
+.venv/
