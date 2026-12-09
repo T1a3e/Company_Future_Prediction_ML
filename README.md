@@ -40,6 +40,10 @@ Use the `eclyon` package from the current course's `src/` folder in your noteboo
 
 ## What we found so far
 
-On the current test set, the recursive model has a ROC-AUC of 0.731, compared with 0.719 for the direct model. Its F1 is slightly lower: 0.198 compared with 0.203. Keeping financial values unchanged works slightly better still, so predicting the next balance sheet has not yet shown an extra benefit.
+On the current test set, the recursive model reaches a PR-AUC (average precision) of 0.123, compared with 0.115 for the direct model. A model that guesses at random scores about 0.049, the share of companies that close, so both models are about 2.5 times better than random. ROC-AUC tells the same story: 0.731 for the recursive model and 0.719 for the direct one. Keeping financial values unchanged works about as well (PR-AUC 0.125), so predicting the next balance sheet has not yet shown an extra benefit.
+
+## Bootstrap result
+
+A bootstrap over test companies gives a PR-AUC difference of +0.009 (95% interval −0.003 to +0.022), so the two approaches are not significantly different.
 
 The test set was already inspected during earlier experiments, so these results need confirmation on new data. The notebooks also explain the assumptions about closure dates, account availability and missing financial statements.
