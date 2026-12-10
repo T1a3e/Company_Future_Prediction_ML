@@ -6,3 +6,4 @@
 *.pkl
 __pycache__/
 .venv/
+!data/part3_recursive_test_predictions.feather
